@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "."
+    },
+    "trial_name": "log-report-git-repo-final__RjEyKbm",
+    "trials_dir": "jobs\\2026-07-12__20-38-23",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "97e3c5dd-adb2-4066-9129-62848dcd87da"
+}
