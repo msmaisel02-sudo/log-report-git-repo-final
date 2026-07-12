@@ -1,8 +1,5 @@
-# NOTE: replace the digest below with a real one before building.
-# Get it by running, once, on your own machine:
-#   docker pull python:3.12-slim
-#   docker inspect --format='{{index .RepoDigests 0}}' python:3.12-slim
-FROM python:3.12-slim@sha256:REPLACE_WITH_REAL_DIGEST
+# Base image pinned by digest for reproducibility (python:3.12-slim as of 2026-07-12).
+FROM python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf
 
 RUN pip install --no-cache-dir pytest==8.4.1 pytest-json-ctrf==0.3.5
 

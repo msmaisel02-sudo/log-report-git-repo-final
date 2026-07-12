@@ -8,8 +8,8 @@ LOG_PATH = Path("/app/access.log")
 
 
 def _expected_stats():
-    """Recompute the expected stats directly from the log, so the test
-    doesn't rely on hardcoded numbers that could drift from the fixture."""
+    """Recompute expected stats directly from the log so tests don't rely on
+    hardcoded numbers that could drift from the fixture."""
     paths, ips, total = Counter(), set(), 0
     with open(LOG_PATH) as f:
         for line in f:
@@ -26,39 +26,44 @@ def _expected_stats():
     return total, len(ips), acceptable_top_paths
 
 
-def test_report_exists():
-    """The agent produced a report file."""
+def test_criterion_1_valid_json_exists():
+    """instruction.md criterion 1: a valid JSON object exists at /app/report.json."""
     assert REPORT_PATH.exists(), "no report.json found at /app/report.json"
-
-
-def test_report_is_valid_json():
-    """The report is parseable JSON."""
     try:
-        json.loads(REPORT_PATH.read_text())
+        data = json.loads(REPORT_PATH.read_text())
     except json.JSONDecodeError as e:
         raise AssertionError(f"report.json is not valid JSON: {e}")
+    assert isinstance(data, dict), "report.json must contain a JSON object"
 
 
-def test_report_has_required_fields():
-    """The report contains all required keys with the right types."""
+def test_criterion_2_total_requests():
+    """instruction.md criterion 2: total_requests is the correct integer count
+    of log lines in access.log."""
     data = json.loads(REPORT_PATH.read_text())
+    exp_total, _, _ = _expected_stats()
     assert isinstance(data.get("total_requests"), int), "total_requests missing or not an int"
-    assert isinstance(data.get("unique_ips"), int), "unique_ips missing or not an int"
-    assert isinstance(data.get("top_path"), str), "top_path missing or not a string"
-
-
-def test_report_values_are_correct():
-    """The reported values match what's actually in the log (the real outcome,
-    not just that some file was created)."""
-    data = json.loads(REPORT_PATH.read_text())
-    exp_total, exp_ips, exp_top_paths = _expected_stats()
-
     assert data["total_requests"] == exp_total, (
         f"total_requests: expected {exp_total}, got {data['total_requests']}"
     )
+
+
+def test_criterion_3_unique_ips():
+    """instruction.md criterion 3: unique_ips is the correct count of distinct
+    client IP addresses in access.log."""
+    data = json.loads(REPORT_PATH.read_text())
+    _, exp_ips, _ = _expected_stats()
+    assert isinstance(data.get("unique_ips"), int), "unique_ips missing or not an int"
     assert data["unique_ips"] == exp_ips, (
         f"unique_ips: expected {exp_ips}, got {data['unique_ips']}"
     )
+
+
+def test_criterion_4_top_path():
+    """instruction.md criterion 4: top_path is the most-requested path in
+    access.log (any tied path is acceptable)."""
+    data = json.loads(REPORT_PATH.read_text())
+    _, _, exp_top_paths = _expected_stats()
+    assert isinstance(data.get("top_path"), str), "top_path missing or not a string"
     assert data["top_path"] in exp_top_paths, (
         f"top_path: expected one of {sorted(exp_top_paths)}, got {data['top_path']!r}"
     )
